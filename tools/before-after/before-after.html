@@ -3,126 +3,192 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Before & After Tool</title>
-    <link rel="stylesheet" href="../../styles.css">
+    <meta name="theme-color" content="#0f766e">
+    <title>Before &amp; After Studio · Swasti HR Portal</title>
+    <link rel="stylesheet" href="../../shared/portal.css">
     <link rel="stylesheet" href="before-after.css">
 </head>
 <body>
 
-    <div class="tool-container">
-        
-        <div class="top-nav">
-            <a href="../../index.html" class="btn-back">← Back to Home</a>
+    <nav class="portal-navbar">
+        <div class="portal-navbar-inner">
+            <a href="../../index.html" class="portal-brand">
+                <div class="portal-logo">SH</div>
+                <div class="portal-brand-text">
+                    <span class="portal-brand-title">Swasti HR Portal</span>
+                    <span class="portal-brand-sub">Before &amp; After Studio</span>
+                </div>
+            </a>
+            <div class="portal-nav-right">
+                <a href="../../index.html" class="btn-back-pill">← Portal</a>
+                <button type="button" class="version-badge" data-portal-version title="View release notes">v2.0.0</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="tool-page">
+        <div class="tool-header">
+            <h1>Before &amp; After Studio</h1>
+            <p>Compare clinical photos, match lighting, export or copy branded images for patients, and browse saved cases.</p>
         </div>
 
-        <h1 class="header-title">Before & After Viewer</h1>
-        
-        <div class="tabs">
-            <button type="button" class="tab-btn active" onclick="switchTab('upload')">Upload NEW</button>
-            <button type="button" class="tab-btn" onclick="switchTab('database')" id="dbTabBtn">Patient Database</button>
-            <button type="button" class="tab-btn" onclick="switchTab('gallery')">View All Patients</button>
+        <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" onclick="switchTab('upload')" role="tab">📤 Upload New</button>
+            <button type="button" class="tab-btn" onclick="switchTab('database')" id="dbTabBtn" role="tab">🗂️ Patient Database</button>
+            <button type="button" class="tab-btn" onclick="switchTab('gallery')" role="tab">🖼️ Gallery</button>
         </div>
 
+        <!-- TAB 1: UPLOAD NEW -->
         <div id="uploadTab" class="tab-content active">
-            <div class="controls-panel">
-                <div class="upload-group">
-                    <label for="beforeInput"><strong>1. Upload Before Image</strong></label>
-                    <input type="file" id="beforeInput" accept="image/*">
-                    <img id="beforePreview" class="preview-img" alt="Before">
+            <div class="card-panel upload-grid">
+                <div class="upload-box">
+                    <label for="beforeInput" class="field-label">1. Before Image</label>
+                    <input type="file" id="beforeInput" accept="image/*" class="input-control file-input">
+                    <img id="beforePreview" class="preview-img" alt="Before preview">
                 </div>
-                <div class="upload-group">
-                    <label for="afterInput"><strong>2. Upload After Image</strong></label>
-                    <input type="file" id="afterInput" accept="image/*">
-                    <img id="afterPreview" class="preview-img" alt="After">
+                <div class="upload-box">
+                    <label for="afterInput" class="field-label">2. After Image</label>
+                    <input type="file" id="afterInput" accept="image/*" class="input-control file-input">
+                    <img id="afterPreview" class="preview-img" alt="After preview">
                 </div>
             </div>
         </div>
 
+        <!-- TAB 2: MOBILE-OPTIMIZED PATIENT DATABASE -->
         <div id="databaseTab" class="tab-content">
-            <div class="controls-panel">
-                <div class="upload-group" style="flex: 1;">
-                    <label for="patientSelect"><strong>Select Saved Patient Case</strong></label>
-                    <select id="patientSelect" onchange="loadPatient(this.value)">
-                        <option value="">-- Select Patient --</option>
-                    </select>
+            <div class="card-panel">
+                <div class="db-toolbar">
+                    <div class="db-search-wrap">
+                        <label for="dbSearchInput" class="field-label">Search Saved Cases</label>
+                        <input type="search" id="dbSearchInput" class="input-control" placeholder="Search by patient name or date..." autocomplete="off">
+                    </div>
+                    <div class="db-select-wrap">
+                        <label for="patientSelect" class="field-label">Quick Select</label>
+                        <select id="patientSelect" class="select-control" onchange="loadPatient(this.value)">
+                            <option value="">-- Select Patient --</option>
+                        </select>
+                    </div>
                 </div>
-                <div class="upload-group" id="patientMeta" style="flex: 2; display: none; background: #f8f9fa; padding: 15px; border-radius: 5px;">
-                    <h4 style="margin:0 0 10px 0;">Case Details</h4>
-                    <div id="metaDetails" style="font-size: 0.95rem; color: #555; line-height: 1.5;"></div>
+
+                <div id="mobilePatientList" class="mobile-patient-list" aria-label="Saved patients list"></div>
+
+                <div id="patientMeta" class="patient-meta-card" style="display: none;">
+                    <div class="meta-header">
+                        <h4>Case Details</h4>
+                    </div>
+                    <div id="metaDetails" class="meta-details"></div>
                 </div>
             </div>
         </div>
 
+        <!-- TAB 3: GALLERY -->
         <div id="galleryTab" class="tab-content">
-            <div class="controls-panel" style="display: block;">
-                <h3 style="margin-top: 0; color: var(--primary);">Patient Gallery</h3>
-                <div id="galleryGrid" class="gallery-grid">
+            <div class="card-panel">
+                <div class="gallery-header-bar">
+                    <h3 class="card-panel-title" style="margin: 0;">Patient Gallery</h3>
+                    <input type="search" id="gallerySearchInput" class="input-control gallery-search" placeholder="Filter by name..." autocomplete="off">
                 </div>
+                <div id="galleryGrid" class="gallery-grid"></div>
                 <div class="pagination" id="paginationControls">
-                    <button type="button" class="page-btn" id="prevPage" onclick="changePage(-1)" disabled>← Previous</button>
-                    <span id="pageIndicator" style="font-weight: bold; font-size: 0.9rem;">Page 1</span>
-                    <button type="button" class="page-btn" id="nextPage" onclick="changePage(1)" disabled>Next →</button>
+                    <button type="button" class="btn btn-secondary btn-sm" id="prevPage" onclick="changePage(-1)" disabled>← Prev</button>
+                    <span id="pageIndicator" class="page-indicator">Page 1 of 1</span>
+                    <button type="button" class="btn btn-secondary btn-sm" id="nextPage" onclick="changePage(1)" disabled>Next →</button>
                 </div>
             </div>
         </div>
 
+        <!-- RESULTS VIEWERS & QUICK EXPORT BAR -->
         <div id="resultsWrapper">
-            <div class="viewer-section" id="var1">
-                <h3>1. Default Side-by-Side</h3>
-                <div class="side-by-side">
-                    <img id="beforeImg1" alt="Before" crossorigin="anonymous">
-                    <img id="afterImg1" alt="After" crossorigin="anonymous">
+            <div class="card-panel export-strip" id="quickExportBar" style="display: none;">
+                <div class="export-strip-top">
+                    <div>
+                        <strong class="export-strip-title">Quick Share &amp; Export</strong>
+                        <span class="export-strip-sub">Generate a high-res side-by-side card for WhatsApp or patient records</span>
+                    </div>
+                    <label class="toggle-inline">
+                        <input type="checkbox" id="includeBrandingToggle" checked>
+                        <span>Clinic Branding</span>
+                    </label>
+                </div>
+                <div class="share-action-bar">
+                    <button type="button" class="btn btn-primary" onclick="exportComparisonImage()">⬇️ Export Image</button>
+                    <button type="button" class="btn btn-secondary" onclick="copyComparisonImage()">📋 Copy Image</button>
+                    <button type="button" class="btn btn-accent" onclick="shareComparisonImage()">📤 Share</button>
+                    <button type="button" class="btn btn-success" id="saveCaseBtn" onclick="openSaveModal()" style="display: none;">💾 Save to DB</button>
                 </div>
             </div>
 
-            <div class="viewer-section" id="var2">
-                <h3>2. Side-by-Side (Lighting Match)</h3>
+            <div class="card-panel viewer-section" id="var1">
+                <h3 class="card-panel-title">1. Side-by-Side Comparison</h3>
+                <div class="side-by-side">
+                    <div class="img-frame">
+                        <span class="img-badge">BEFORE</span>
+                        <img id="beforeImg1" alt="Before" crossorigin="anonymous">
+                    </div>
+                    <div class="img-frame">
+                        <span class="img-badge after">AFTER</span>
+                        <img id="afterImg1" alt="After" crossorigin="anonymous">
+                    </div>
+                </div>
+            </div>
+
+            <div class="card-panel viewer-section" id="var2">
+                <h3 class="card-panel-title">2. Lighting Match</h3>
                 <div class="lighting-controls">
-                    <div>
-                        <label for="brightnessSlider">Brightness: <span id="brightVal">100</span>%</label>
-                        <input type="range" id="brightnessSlider" min="50" max="150" value="100" style="width: 100%;">
+                    <div class="slider-group">
+                        <label for="brightnessSlider" class="field-label">Brightness: <span id="brightVal">100</span>%</label>
+                        <input type="range" id="brightnessSlider" min="50" max="150" value="100">
                     </div>
-                    <div>
-                        <label for="contrastSlider">Contrast: <span id="contrastVal">100</span>%</label>
-                        <input type="range" id="contrastSlider" min="50" max="150" value="100" style="width: 100%;">
+                    <div class="slider-group">
+                        <label for="contrastSlider" class="field-label">Contrast: <span id="contrastVal">100</span>%</label>
+                        <input type="range" id="contrastSlider" min="50" max="150" value="100">
                     </div>
-                    <button type="button" class="btn-auto" onclick="autoAdjustLighting()">Auto Adjust</button>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="autoAdjustLighting()">✨ Auto Match</button>
                 </div>
                 <div class="side-by-side">
-                    <img id="beforeImg2" alt="Before" crossorigin="anonymous">
-                    <img id="afterImg2" alt="After" crossorigin="anonymous">
+                    <div class="img-frame">
+                        <span class="img-badge">BEFORE</span>
+                        <img id="beforeImg2" alt="Before" crossorigin="anonymous">
+                    </div>
+                    <div class="img-frame">
+                        <span class="img-badge after">AFTER</span>
+                        <img id="afterImg2" alt="After" crossorigin="anonymous">
+                    </div>
                 </div>
             </div>
 
-            <div class="viewer-section" id="var3">
-                <h3>3. Interactive Wipe Slider</h3>
+            <div class="card-panel viewer-section" id="var3">
+                <h3 class="card-panel-title">3. Interactive Wipe Slider</h3>
                 <div class="comparison-slider">
                     <img id="afterImg3" class="img-after" alt="After" crossorigin="anonymous">
                     <img id="beforeImg3" class="img-before" alt="Before" crossorigin="anonymous">
-                    <div class="slider-line" id="sliderLine"></div>
+                    <div class="slider-line" id="sliderLine">
+                        <div class="slider-handle">⇄</div>
+                    </div>
                     <input type="range" min="0" max="100" value="50" class="slider-control" id="wipeSlider" aria-label="Before and after comparison wipe slider">
                 </div>
             </div>
         </div>
 
         <div class="save-container" id="saveContainer">
-            <button type="button" class="btn-save" onclick="openSaveModal()">Save Case to Database</button>
+            <button type="button" class="btn btn-success btn-save-full" onclick="openSaveModal()">💾 Save Case to Patient Database</button>
         </div>
     </div>
 
+    <!-- SAVE MODAL -->
     <div class="modal" id="saveModal" role="dialog" aria-modal="true" aria-labelledby="saveModalTitle">
         <div class="modal-content">
-            <h2 id="saveModalTitle" style="margin-top: 0;">Save Patient Data</h2>
+            <h2 id="saveModalTitle" style="margin-top: 0;">Save Patient Case</h2>
 
             <div class="form-group">
-                <label for="patientName">Patient Name / ID</label>
-                <input type="text" id="patientName" class="form-control" placeholder="e.g. John Doe" autocomplete="off" data-1p-ignore>
+                <label for="patientName" class="field-label">Patient Name / ID</label>
+                <input type="text" id="patientName" class="input-control" placeholder="e.g. Priya Sharma" autocomplete="off" data-1p-ignore>
             </div>
 
             <div class="form-group">
-                <label for="diseaseTagInput">Disease Tags</label>
+                <label for="diseaseTagInput" class="field-label">Disease / Concern Tags</label>
                 <div class="tag-container" id="diseaseTagContainer">
-                    <input type="text" id="diseaseTagInput" class="tag-input" list="diseaseList" placeholder="Type..." autocomplete="off" data-1p-ignore>
+                    <input type="text" id="diseaseTagInput" class="tag-input" list="diseaseList" placeholder="Type &amp; press Enter..." autocomplete="off" data-1p-ignore>
                     <datalist id="diseaseList">
                         <option value="Acne"></option>
                         <option value="Rosacea"></option>
@@ -134,9 +200,9 @@
             </div>
 
             <div class="form-group">
-                <label for="treatmentTagInput">Treatment Tags</label>
+                <label for="treatmentTagInput" class="field-label">Treatment Tags</label>
                 <div class="tag-container" id="treatmentTagContainer">
-                    <input type="text" id="treatmentTagInput" class="tag-input" list="treatmentList" placeholder="Type..." autocomplete="off" data-1p-ignore>
+                    <input type="text" id="treatmentTagInput" class="tag-input" list="treatmentList" placeholder="Type &amp; press Enter..." autocomplete="off" data-1p-ignore>
                     <datalist id="treatmentList">
                         <option value="Chemical Peel"></option>
                         <option value="Laser Resurfacing"></option>
@@ -148,12 +214,17 @@
             </div>
 
             <div class="modal-actions">
-                <button type="button" class="btn-cancel" onclick="closeSaveModal()">Cancel</button>
-                <button type="button" class="btn-submit" onclick="submitToGitHub()" id="submitBtn">Commit & Save</button>
+                <button type="button" class="btn btn-secondary" onclick="closeSaveModal()">Cancel</button>
+                <button type="button" class="btn btn-primary" onclick="submitToGitHub()" id="submitBtn">Commit &amp; Save</button>
             </div>
         </div>
     </div>
 
+    <footer class="portal-footer">
+        <strong>Swasti HR Portal</strong> · Dr. Swasti Jain · Version <span data-portal-version>v2.0.0</span>
+    </footer>
+
+    <script src="../../shared/portal.js"></script>
     <script src="before-after.js"></script>
 </body>
 </html>

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
+    <title>Clinical Photo Annotator · Swasti HR Portal</title>
+    <link rel="stylesheet" href="../../shared/portal.css">
+    <style>
+        .annotator-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        .color-swatches {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 8px;
+            background: var(--surface-muted);
+            border-radius: 999px;
+        }
+        .swatch {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 2px solid #fff;
+            cursor: pointer;
+            box-shadow: 0 0 0 1px #cbd5e1;
+            transition: transform 0.12s;
+        }
+        .swatch.active {
+            transform: scale(1.15);
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+        .canvas-stage {
+            background: #0f172a;
+            border-radius: 14px;
+            min-height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 14px;
+            padding: 10px;
+        }
+        .canvas-empty {
+            color: #cbd5e1;
+            text-align: center;
+            padding: 36px 16px;
+            font-size: 0.95rem;
+        }
+        #annotatorCanvas {
+            max-width: 100%;
+            max-height: 70vh;
+            width: auto;
+            height: auto;
+            display: none;
+            touch-action: none;
+            cursor: crosshair;
+            border-radius: 8px;
+        }
+        .caption-row {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: center;
+            margin-bottom: 14px;
+        }
+        @media (max-width: 600px) {
+            .caption-row { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="portal-navbar">
+        <div class="portal-navbar-inner">
+            <a href="../../index.html" class="portal-brand">
+                <div class="portal-logo">SH</div>
+                <div class="portal-brand-text">
+                    <span class="portal-brand-title">Swasti HR Portal</span>
+                    <span class="portal-brand-sub">Clinical Photo Annotator</span>
+                </div>
+            </a>
+            <div class="portal-nav-right">
+                <a href="../../index.html" class="btn-back-pill">← Portal</a>
+                <button type="button" class="version-badge" data-portal-version title="View release notes">v2.0.0</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="tool-page">
+        <div class="tool-header">
+            <h1>Clinical Photo Annotator</h1>
+            <p>Highlight skin concerns with circles, arrows, numbered markers, or an eye privacy bar — touch-friendly for phone and ready to share.</p>
+        </div>
+
+        <div class="card-panel">
+            <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:14px;">
+                <div style="flex:1; min-width:220px;">
+                    <label for="photoUpload" class="field-label">Upload Clinical Photo</label>
+                    <input type="file" id="photoUpload" accept="image/*" class="input-control">
+                </div>
+                <div style="display:flex; gap:8px; align-self:flex-end;">
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="undoShape()">↩️ Undo</button>
+                    <button type="button" class="btn btn-danger-ghost btn-sm" onclick="clearShapes()">🗑️ Clear</button>
+                </div>
+            </div>
+
+            <div class="annotator-toolbar" id="toolButtons">
+                <button type="button" class="chip-btn active" data-tool="arrow">↗️ Arrow</button>
+                <button type="button" class="chip-btn" data-tool="circle">⭕ Circle</button>
+                <button type="button" class="chip-btn" data-tool="pen">✏️ Pen</button>
+                <button type="button" class="chip-btn" data-tool="pin">🔢 Number Pin</button>
+                <button type="button" class="chip-btn" data-tool="privacy">🕶️ Eye Privacy Bar</button>
+
+                <div class="color-swatches" id="colorSwatches" aria-label="Markup color">
+                    <button type="button" class="swatch active" data-color="#ef4444" style="background:#ef4444;" aria-label="Red"></button>
+                    <button type="button" class="swatch" data-color="#14b8a6" style="background:#14b8a6;" aria-label="Teal"></button>
+                    <button type="button" class="swatch" data-color="#f59e0b" style="background:#f59e0b;" aria-label="Amber"></button>
+                    <button type="button" class="swatch" data-color="#ffffff" style="background:#ffffff;" aria-label="White"></button>
+                    <button type="button" class="swatch" data-color="#0f172a" style="background:#0f172a;" aria-label="Black"></button>
+                </div>
+            </div>
+
+            <div class="canvas-stage">
+                <div id="canvasEmpty" class="canvas-empty">
+                    📷 Upload a patient photo above to start annotating with touch or mouse.
+                </div>
+                <canvas id="annotatorCanvas"></canvas>
+            </div>
+
+            <div class="caption-row">
+                <input type="text" id="annotatorCaption" class="input-control" placeholder="Optional clinical caption (e.g. 1. Melasma patch · 2. Active comedones)">
+                <label style="display:inline-flex; align-items:center; gap:7px; font-size:0.86rem; font-weight:600; cursor:pointer;">
+                    <input type="checkbox" id="annotatorWatermark" checked>
+                    <span>Clinic Footer</span>
+                </label>
+            </div>
+
+            <div class="share-action-bar">
+                <button type="button" class="btn btn-primary" onclick="exportAnnotated()">⬇️ Export Image</button>
+                <button type="button" class="btn btn-secondary" onclick="copyAnnotated()">📋 Copy Image</button>
+                <button type="button" class="btn btn-accent" onclick="shareAnnotated()">📤 Share</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="portal-footer">
+        <strong>Swasti HR Portal</strong> · Dr. Swasti Jain · Version <span data-portal-version>v2.0.0</span>
+    </footer>
+
+    <script src="../../shared/portal.js"></script>
+    <script src="photo-annotator.js"></script>
+</body>
+</html>

@@ -3,29 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Clinical Imaging Portal</title>
+    <meta name="theme-color" content="#0f766e">
+    <title>Swasti HR Portal · Dermatology Clinical Toolkit</title>
+    <link rel="stylesheet" href="shared/portal.css">
     <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-    <header class="landing-header">
-        <h1>Clinical Imaging Portal</h1>
-        <p>Select a tool below to begin</p>
+    <nav class="portal-navbar">
+        <div class="portal-navbar-inner">
+            <a href="index.html" class="portal-brand">
+                <div class="portal-logo">SH</div>
+                <div class="portal-brand-text">
+                    <span class="portal-brand-title">Swasti HR Portal</span>
+                    <span class="portal-brand-sub">Dr. Swasti Jain · Dermatology Clinical Toolkit</span>
+                </div>
+            </a>
+            <div class="portal-nav-right">
+                <button type="button" class="version-badge" data-portal-version title="View release notes">v2.0.0</button>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-banner">
+        <div class="hero-inner">
+            <span class="hero-pill">Dermatology Clinical Suite · Phone &amp; Desktop Ready</span>
+            <h1>Swasti HR Portal</h1>
+            <p>Quickly create clinical before &amp; after comparisons, skincare routine cards, post-procedure handouts, annotated skin photos, and dosing summaries — export, copy, or share directly with patients.</p>
+            <div class="hero-highlights">
+                <span>⚡ Export &amp; Copy as Image</span>
+                <span>📱 Mobile-First Database</span>
+                <span>💬 Instant Patient Sharing</span>
+            </div>
+        </div>
     </header>
 
-    <div class="tools-grid">
-        <a href="tools/before-after/before-after.html" class="tool-card">
-            <div class="tool-icon">📸</div>
-            <h2>Before & After</h2>
-            <p>Compare patient images, adjust lighting, and save case data to the database.</p>
-        </a>
-
-        <div class="tool-card disabled" aria-disabled="true">
-            <div class="tool-icon">📏</div>
-            <h2>Facial Mapping</h2>
-            <p>Coming Soon. Advanced measurement and symmetry analysis.</p>
+    <main class="portal-main">
+        <div class="section-heading">
+            <h2>Clinical Tools</h2>
+            <span class="section-count">5 Active Tools</span>
         </div>
-    </div>
 
+        <div class="tools-grid">
+            <a href="tools/before-after/before-after.html" class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon icon-teal">📸</div>
+                    <span class="tool-tag">Database + Export</span>
+                </div>
+                <h3>Before &amp; After Studio</h3>
+                <p>Compare patient results side-by-side or with an interactive wipe slider, auto-match lighting, browse the phone-optimized database, and export or share branded cards.</p>
+                <div class="tool-card-footer">
+                    <span>Open Studio →</span>
+                </div>
+            </a>
+
+            <a href="tools/routine-builder/routine-builder.html" class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon icon-amber">🧴</div>
+                    <span class="tool-tag">Patient Handout</span>
+                </div>
+                <h3>AM / PM Skincare Routine</h3>
+                <p>Build clean morning &amp; evening skincare routine cards with one-tap clinical presets (Acne, Melasma, Retinoid, Rosacea, Hair) and share directly to WhatsApp.</p>
+                <div class="tool-card-footer">
+                    <span>Build Routine Card →</span>
+                </div>
+            </a>
+
+            <a href="tools/procedure-care/procedure-care.html" class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon icon-sky">🩹</div>
+                    <span class="tool-tag">Pre &amp; Post Care</span>
+                </div>
+                <h3>Procedure Aftercare Card</h3>
+                <p>Generate clear Do's, Don'ts, and recovery timelines for Chemical Peels, Laser Hair Removal, Microneedling, CO2 Laser, Botox, Fillers, and PRP/GFC.</p>
+                <div class="tool-card-footer">
+                    <span>Create Care Card →</span>
+                </div>
+            </a>
+
+            <a href="tools/photo-annotator/photo-annotator.html" class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon icon-rose">✏️</div>
+                    <span class="tool-tag">Markup + Privacy</span>
+                </div>
+                <h3>Clinical Photo Annotator</h3>
+                <p>Mark lesions or treatment zones with circles, arrows, numbered pins, and notes — plus one-tap eye privacy bars before exporting or sharing.</p>
+                <div class="tool-card-footer">
+                    <span>Annotate Photo →</span>
+                </div>
+            </a>
+
+            <a href="tools/clinical-calculators/clinical-calculators.html" class="tool-card">
+                <div class="tool-card-top">
+                    <div class="tool-icon icon-indigo">🧮</div>
+                    <span class="tool-tag">Chairside Reference</span>
+                </div>
+                <h3>Dermatology Calculators</h3>
+                <p>Isotretinoin cumulative dose tracker, Fitzpatrick skin phototype classifier, and Finger-Tip Unit (FTU) topical &amp; sunscreen dosing — exportable as a visual card.</p>
+                <div class="tool-card-footer">
+                    <span>Open Calculators →</span>
+                </div>
+            </a>
+
+            <div class="tool-card disabled" aria-disabled="true">
+                <div class="tool-card-top">
+                    <div class="tool-icon icon-slate">📏</div>
+                    <span class="tool-tag muted">Coming Soon</span>
+                </div>
+                <h3>Facial Mapping</h3>
+                <p>Advanced facial symmetry measurement, golden ratio overlay, and injection point mapping.</p>
+                <div class="tool-card-footer muted">
+                    <span>In Development</span>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="portal-footer">
+        <strong>Swasti HR Portal</strong> · Dr. Swasti Jain · Version <span data-portal-version>v2.0.0</span> (Updated <span data-portal-release-date>2026-12-30</span>)
+    </footer>
+
+    <script src="shared/portal.js"></script>
 </body>
 </html>

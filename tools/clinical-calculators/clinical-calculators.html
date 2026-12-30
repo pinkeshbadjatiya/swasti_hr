@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
+    <title>Dermatology Calculators · Swasti HR Portal</title>
+    <link rel="stylesheet" href="../../shared/portal.css">
+    <style>
+        .calc-tabs {
+            display: flex;
+            gap: 8px;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            padding: 6px;
+            border-radius: 14px;
+            margin-bottom: 18px;
+            overflow-x: auto;
+        }
+        .calc-tab-btn {
+            flex: 1 0 auto;
+            border: none;
+            background: transparent;
+            padding: 10px 14px;
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            cursor: pointer;
+            min-height: 42px;
+            white-space: nowrap;
+        }
+        .calc-tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+        }
+        .calc-panel { display: none; }
+        .calc-panel.active { display: block; }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 14px;
+            margin-bottom: 18px;
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .stat-card {
+            background: var(--primary-soft);
+            border: 1px solid #99f6e4;
+            border-radius: 12px;
+            padding: 14px;
+        }
+        .stat-label {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+        .stat-value {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text);
+            margin-top: 4px;
+        }
+        .progress-track {
+            width: 100%;
+            height: 12px;
+            background: var(--surface-muted);
+            border-radius: 999px;
+            overflow: hidden;
+            margin: 10px 0 18px;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--accent));
+            width: 0%;
+            transition: width 0.25s ease;
+        }
+        .fitz-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .fitz-btn {
+            border: 2px solid var(--border);
+            background: var(--surface);
+            border-radius: 12px;
+            padding: 12px;
+            cursor: pointer;
+            text-align: left;
+            font-family: inherit;
+            transition: all 0.15s;
+        }
+        .fitz-btn.active {
+            border-color: var(--primary);
+            background: var(--primary-soft);
+        }
+        .fitz-swatch {
+            width: 100%;
+            height: 16px;
+            border-radius: 6px;
+            margin-bottom: 8px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+        }
+        .fitz-detail-box {
+            background: var(--surface-muted);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 16px;
+            line-height: 1.6;
+        }
+        .ftu-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .ftu-area-btn {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 11px 13px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--surface);
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            color: var(--text);
+            min-height: 44px;
+        }
+        .ftu-area-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+        .ftu-badge {
+            font-size: 0.75rem;
+            font-weight: 700;
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="portal-navbar">
+        <div class="portal-navbar-inner">
+            <a href="../../index.html" class="portal-brand">
+                <div class="portal-logo">SH</div>
+                <div class="portal-brand-text">
+                    <span class="portal-brand-title">Swasti HR Portal</span>
+                    <span class="portal-brand-sub">Dermatology Clinical Calculators</span>
+                </div>
+            </a>
+            <div class="portal-nav-right">
+                <a href="../../index.html" class="btn-back-pill">← Portal</a>
+                <button type="button" class="version-badge" data-portal-version title="View release notes">v2.0.0</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="tool-page">
+        <div class="tool-header">
+            <h1>Dermatology Clinical Calculators</h1>
+            <p>Fast chairside calculators for Isotretinoin cumulative dosing, Fitzpatrick phototyping, and Finger-Tip Unit (FTU) topical prescriptions — exportable as patient cards.</p>
+        </div>
+
+        <div class="calc-tabs" role="tablist">
+            <button type="button" class="calc-tab-btn active" onclick="switchCalc('iso')">💊 Isotretinoin Dose</button>
+            <button type="button" class="calc-tab-btn" onclick="switchCalc('fitz')">☀️ Fitzpatrick Type</button>
+            <button type="button" class="calc-tab-btn" onclick="switchCalc('ftu')">🧴 Topical / SPF FTU</button>
+        </div>
+
+        <!-- 1. ISOTRETINOIN -->
+        <div id="calc-iso" class="calc-panel active card-panel">
+            <div class="card-panel-title">Isotretinoin Cumulative Dose Calculator</div>
+            <div class="input-grid">
+                <div>
+                    <label for="isoWeight" class="field-label">Patient Weight (kg)</label>
+                    <input type="number" id="isoWeight" class="input-control" value="60" min="20" max="200">
+                </div>
+                <div>
+                    <label for="isoDaily" class="field-label">Daily Dose (mg/day)</label>
+                    <input type="number" id="isoDaily" class="input-control" value="20" min="5" max="120" step="5">
+                </div>
+                <div>
+                    <label for="isoTarget" class="field-label">Target Cumulative (mg/kg)</label>
+                    <input type="number" id="isoTarget" class="input-control" value="120" min="60" max="200" step="10">
+                </div>
+                <div>
+                    <label for="isoDaysDone" class="field-label">Days Completed So Far</label>
+                    <input type="number" id="isoDaysDone" class="input-control" value="60" min="0" max="1000">
+                </div>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-label">Daily mg/kg</div>
+                    <div class="stat-value" id="isoMgKg">0.33</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Target Total</div>
+                    <div class="stat-value" id="isoTotalTarget">7,200 mg</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Completed</div>
+                    <div class="stat-value" id="isoCompleted">1,200 mg (17%)</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Remaining</div>
+                    <div class="stat-value" id="isoRemaining">10.0 mo</div>
+                </div>
+            </div>
+
+            <div class="progress-track"><div id="isoProgressBar" class="progress-fill"></div></div>
+
+            <div class="share-action-bar">
+                <button type="button" class="btn btn-primary" onclick="exportCalcSummary('iso', 'export')">⬇️ Export Card</button>
+                <button type="button" class="btn btn-secondary" onclick="exportCalcSummary('iso', 'copy')">📋 Copy Image</button>
+                <button type="button" class="btn btn-accent" onclick="exportCalcSummary('iso', 'share')">📤 Share</button>
+            </div>
+        </div>
+
+        <!-- 2. FITZPATRICK -->
+        <div id="calc-fitz" class="calc-panel card-panel">
+            <div class="card-panel-title">Fitzpatrick Skin Phototype Quick Reference</div>
+            <div class="fitz-grid" id="fitzGrid"></div>
+            <div id="fitzDetail" class="fitz-detail-box"></div>
+            <div class="share-action-bar">
+                <button type="button" class="btn btn-primary" onclick="exportCalcSummary('fitz', 'export')">⬇️ Export Card</button>
+                <button type="button" class="btn btn-secondary" onclick="exportCalcSummary('fitz', 'copy')">📋 Copy Image</button>
+                <button type="button" class="btn btn-accent" onclick="exportCalcSummary('fitz', 'share')">📤 Share</button>
+            </div>
+        </div>
+
+        <!-- 3. FTU CALCULATOR -->
+        <div id="calc-ftu" class="calc-panel card-panel">
+            <div class="card-panel-title">Finger-Tip Unit (FTU) Topical &amp; Sunscreen Calculator</div>
+            <p style="margin:0 0 12px; font-size:0.88rem; color:var(--text-muted);">Tap body areas to include (1 FTU ≈ 0.5 g, covering two adult palm areas):</p>
+            <div class="ftu-grid" id="ftuGrid"></div>
+
+            <div class="input-grid">
+                <div>
+                    <label for="ftuFreq" class="field-label">Applications / Day</label>
+                    <select id="ftuFreq" class="select-control">
+                        <option value="1">Once daily (OD)</option>
+                        <option value="2" selected>Twice daily (BD)</option>
+                        <option value="3">Three times daily (TDS)</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="ftuDays" class="field-label">Treatment Duration (Days)</label>
+                    <input type="number" id="ftuDays" class="input-control" value="14" min="1" max="180">
+                </div>
+            </div>
+
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <div class="stat-label">FTUs / Application</div>
+                    <div class="stat-value" id="ftuPerApp">2.5 FTU</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Grams / Application</div>
+                    <div class="stat-value" id="ftuGramsApp">1.25 g</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">Total Course Grams</div>
+                    <div class="stat-value" id="ftuTotalGrams">35 g</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">30g Tubes Needed</div>
+                    <div class="stat-value" id="ftuTubes">2 tubes</div>
+                </div>
+            </div>
+
+            <div class="share-action-bar">
+                <button type="button" class="btn btn-primary" onclick="exportCalcSummary('ftu', 'export')">⬇️ Export Card</button>
+                <button type="button" class="btn btn-secondary" onclick="exportCalcSummary('ftu', 'copy')">📋 Copy Image</button>
+                <button type="button" class="btn btn-accent" onclick="exportCalcSummary('ftu', 'share')">📤 Share</button>
+            </div>
+        </div>
+    </div>
+
+    <footer class="portal-footer">
+        <strong>Swasti HR Portal</strong> · Dr. Swasti Jain · Version <span data-portal-version>v2.0.0</span>
+    </footer>
+
+    <script src="../../shared/portal.js"></script>
+    <script src="clinical-calculators.js"></script>
+</body>
+</html>

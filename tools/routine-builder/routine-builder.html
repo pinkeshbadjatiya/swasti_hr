@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
+    <title>AM / PM Skincare Routine Card · Swasti HR Portal</title>
+    <link rel="stylesheet" href="../../shared/portal.css">
+    <style>
+        .builder-layout {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .field-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 14px;
+        }
+        .step-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+        .step-row {
+            display: grid;
+            grid-template-columns: 1fr 1.2fr auto;
+            gap: 8px;
+            align-items: center;
+        }
+        .preview-sticky {
+            position: sticky;
+            top: 76px;
+        }
+        .card-canvas-wrap {
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        #routineCanvas {
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+            display: block;
+        }
+        @media (max-width: 860px) {
+            .builder-layout { grid-template-columns: 1fr; }
+            .preview-sticky { position: static; }
+        }
+        @media (max-width: 560px) {
+            .field-grid-2 { grid-template-columns: 1fr; }
+            .step-row { grid-template-columns: 1fr auto; }
+            .step-row input:nth-child(2) { grid-column: 1 / -1; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="portal-navbar">
+        <div class="portal-navbar-inner">
+            <a href="../../index.html" class="portal-brand">
+                <div class="portal-logo">SH</div>
+                <div class="portal-brand-text">
+                    <span class="portal-brand-title">Swasti HR Portal</span>
+                    <span class="portal-brand-sub">AM / PM Skincare Routine Builder</span>
+                </div>
+            </a>
+            <div class="portal-nav-right">
+                <a href="../../index.html" class="btn-back-pill">← Portal</a>
+                <button type="button" class="version-badge" data-portal-version title="View release notes">v2.0.0</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="tool-page">
+        <div class="tool-header">
+            <h1>AM / PM Skincare Routine Card</h1>
+            <p>Build a clean, phone-ready skincare routine card for your patient and export, copy, or share directly.</p>
+        </div>
+
+        <div class="card-panel">
+            <div class="card-panel-title">Quick Clinical Presets</div>
+            <div class="chip-row" id="presetChips"></div>
+        </div>
+
+        <div class="builder-layout">
+            <!-- EDITOR -->
+            <div>
+                <div class="card-panel">
+                    <div class="card-panel-title">Patient &amp; Focus</div>
+                    <div class="field-grid-2">
+                        <div>
+                            <label for="patientNameInput" class="field-label">Patient Name</label>
+                            <input type="text" id="patientNameInput" class="input-control" placeholder="e.g. Ananya Verma">
+                        </div>
+                        <div>
+                            <label for="focusInput" class="field-label">Skin Goal / Protocol</label>
+                            <input type="text" id="focusInput" class="input-control" value="Acne & Oil Control">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-panel">
+                    <div class="card-panel-title">
+                        <span>☀️ Morning (AM) Routine</span>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="addRoutineStep('am')">+ Add Step</button>
+                    </div>
+                    <div id="amStepsList" class="step-list"></div>
+                </div>
+
+                <div class="card-panel">
+                    <div class="card-panel-title">
+                        <span>🌙 Night (PM) Routine</span>
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="addRoutineStep('pm')">+ Add Step</button>
+                    </div>
+                    <div id="pmStepsList" class="step-list"></div>
+                </div>
+
+                <div class="card-panel">
+                    <label for="notesInput" class="field-label">Clinical Notes / Weekly Instructions</label>
+                    <textarea id="notesInput" class="textarea-control" placeholder="e.g. Reapply sunscreen every 3 hours outdoors. Start night active 2-3x/week."></textarea>
+                </div>
+            </div>
+
+            <!-- LIVE PREVIEW & EXPORT -->
+            <div class="preview-sticky">
+                <div class="card-panel">
+                    <div class="card-panel-title">Live Patient Card Preview</div>
+                    <div class="card-canvas-wrap">
+                        <canvas id="routineCanvas"></canvas>
+                    </div>
+                    <div class="share-action-bar">
+                        <button type="button" class="btn btn-primary" onclick="exportRoutineCard()">⬇️ Export Image</button>
+                        <button type="button" class="btn btn-secondary" onclick="copyRoutineCard()">📋 Copy Image</button>
+                        <button type="button" class="btn btn-accent" onclick="shareRoutineCard()">📤 Share</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="portal-footer">
+        <strong>Swasti HR Portal</strong> · Dr. Swasti Jain · Version <span data-portal-version>v2.0.0</span>
+    </footer>
+
+    <script src="../../shared/portal.js"></script>
+    <script src="routine-builder.js"></script>
+</body>
+</html>

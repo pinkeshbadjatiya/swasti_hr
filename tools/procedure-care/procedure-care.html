@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0f766e">
+    <title>Procedure Aftercare Card · Swasti HR Portal</title>
+    <link rel="stylesheet" href="../../shared/portal.css">
+    <style>
+        .builder-layout {
+            display: grid;
+            grid-template-columns: 1.05fr 0.95fr;
+            gap: 20px;
+            align-items: start;
+        }
+        .field-grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            margin-bottom: 12px;
+        }
+        .preview-sticky {
+            position: sticky;
+            top: 76px;
+        }
+        .card-canvas-wrap {
+            background: var(--surface-muted);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            justify-content: center;
+            margin-bottom: 14px;
+        }
+        #careCanvas {
+            width: 100%;
+            max-width: 440px;
+            height: auto;
+            border-radius: 10px;
+            box-shadow: var(--shadow-md);
+            display: block;
+        }
+        .helper-hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 4px;
+        }
+        @media (max-width: 860px) {
+            .builder-layout { grid-template-columns: 1fr; }
+            .preview-sticky { position: static; }
+        }
+        @media (max-width: 560px) {
+            .field-grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="portal-navbar">
+        <div class="portal-navbar-inner">
+            <a href="../../index.html" class="portal-brand">
+                <div class="portal-logo">SH</div>
+                <div class="portal-brand-text">
+                    <span class="portal-brand-title">Swasti HR Portal</span>
+                    <span class="portal-brand-sub">Procedure Aftercare Card</span>
+                </div>
+            </a>
+            <div class="portal-nav-right">
+                <a href="../../index.html" class="btn-back-pill">← Portal</a>
+                <button type="button" class="version-badge" data-portal-version title="View release notes">v2.0.0</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="tool-page">
+        <div class="tool-header">
+            <h1>Pre &amp; Post-Procedure Care Card</h1>
+            <p>Select a dermatology procedure, customize Do's &amp; Don'ts, and share a crisp visual care card directly with your patient.</p>
+        </div>
+
+        <div class="card-panel">
+            <div class="card-panel-title">Procedure Templates</div>
+            <div class="chip-row" id="procedureChips"></div>
+        </div>
+
+        <div class="builder-layout">
+            <div>
+                <div class="card-panel">
+                    <div class="card-panel-title">Patient &amp; Procedure Info</div>
+                    <div class="field-grid-2">
+                        <div>
+                            <label for="procPatientName" class="field-label">Patient Name (Optional)</label>
+                            <input type="text" id="procPatientName" class="input-control" placeholder="e.g. Riya Mehta">
+                        </div>
+                        <div>
+                            <label for="procTitle" class="field-label">Procedure Name</label>
+                            <input type="text" id="procTitle" class="input-control" value="Chemical Peel">
+                        </div>
+                    </div>
+                    <div class="field-grid-2">
+                        <div>
+                            <label for="procTimeline" class="field-label">Expected Recovery</label>
+                            <input type="text" id="procTimeline" class="input-control" placeholder="e.g. Mild peeling for 3–5 days">
+                        </div>
+                        <div>
+                            <label for="procFollowup" class="field-label">Next Follow-Up</label>
+                            <input type="text" id="procFollowup" class="input-control" placeholder="e.g. After 2 weeks">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-panel">
+                    <label for="dosInput" class="field-label">✅ DO's (One per line)</label>
+                    <textarea id="dosInput" class="textarea-control" rows="5"></textarea>
+                    <div class="helper-hint">Each new line renders as a clean checkmark bullet on the patient card.</div>
+                </div>
+
+                <div class="card-panel">
+                    <label for="dontsInput" class="field-label">⛔ DON'Ts (One per line)</label>
+                    <textarea id="dontsInput" class="textarea-control" rows="5"></textarea>
+                    <div class="helper-hint">Each new line renders as a clear warning bullet on the patient card.</div>
+                </div>
+            </div>
+
+            <div class="preview-sticky">
+                <div class="card-panel">
+                    <div class="card-panel-title">Live Care Card Preview</div>
+                    <div class="card-canvas-wrap">
+                        <canvas id="careCanvas"></canvas>
+                    </div>
+                    <div class="share-action-bar">
+                        <button type="button" class="btn btn-primary" onclick="exportCareCard()">⬇️ Export Image</button>
+                        <button type="button" class="btn btn-secondary" onclick="copyCareCard()">📋 Copy Image</button>
+                        <button type="button" class="btn btn-accent" onclick="shareCareCard()">📤 Share</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="portal-footer">
+        <strong>Swasti HR Portal</strong> · Dr. Swasti Jain · Version <span data-portal-version>v2.0.0</span>
+    </footer>
+
+    <script src="../../shared/portal.js"></script>
+    <script src="procedure-care.js"></script>
+</body>
+</html>

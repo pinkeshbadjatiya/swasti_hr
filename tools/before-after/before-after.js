@@ -1,11 +1,13 @@
 // --- STATE & TABS ---
 let dbLoaded = false;
 let patientsList = [];
+let filteredGalleryList = [];
 let globalDiseaseTags = [];
 let globalTreatmentTags = [];
 
 let beforeSrc = null;
 let afterSrc = null;
+let activePatientMeta = null;
 
 const selectedTags = {
     disease: [],
@@ -15,7 +17,22 @@ const selectedTags = {
 let currentPage = 1;
 const ITEMS_PER_PAGE = 12;
 
-document.addEventListener('DOMContentLoaded', fetchTags);
+document.addEventListener('DOMContentLoaded', () => {
+    fetchTags();
+
+    const dbSearch = document.getElementById('dbSearchInput');
+    if (dbSearch) {
+        dbSearch.addEventListener('input', () => renderMobilePatientList(dbSearch.value));
+    }
+
+    const galSearch = document.getElementById('gallerySearchInput');
+    if (galSearch) {
+        galSearch.addEventListener('input', () => {
+            currentPage = 1;
+            renderGallery();
+        });
+    }
+});
 
 // UTF-8 safe Base64 encoder (avoids btoa InvalidCharacterError on non-Latin1 characters)
 function toBase64UTF8(str) {
@@ -68,6 +85,7 @@ function switchTab(tabName) {
         document.querySelector('.tab-btn:nth-child(2)').classList.add('active');
         document.getElementById('databaseTab').classList.add('active');
         if (!dbLoaded) fetchDatabase();
+        else renderMobilePatientList(document.getElementById('dbSearchInput')?.value || '');
     } else if (tabName === 'gallery') {
         document.querySelector('.tab-btn:nth-child(3)').classList.add('active');
         document.getElementById('galleryTab').classList.add('active');
@@ -79,6 +97,7 @@ function switchTab(tabName) {
 function clearWorkspace() {
     beforeSrc = null;
     afterSrc = null;
+    activePatientMeta = null;
     document.getElementById('beforeInput').value = '';
     document.getElementById('afterInput').value = '';
 
@@ -93,6 +112,10 @@ function clearWorkspace() {
     document.getElementById('patientMeta').style.display = 'none';
     document.getElementById('metaDetails').textContent = '';
 
+    document.querySelectorAll('.patient-chip-card.active').forEach(el => el.classList.remove('active'));
+
+    document.getElementById('quickExportBar').style.display = 'none';
+    document.getElementById('saveCaseBtn').style.display = 'none';
     document.getElementById('var1').style.display = 'none';
     document.getElementById('var2').style.display = 'none';
     document.getElementById('var3').style.display = 'none';
@@ -142,13 +165,17 @@ function populateDatalist(id, array) {
 // --- DATABASE & GALLERY LOGIC ---
 async function fetchDatabase() {
     const select = document.getElementById('patientSelect');
+    const mobileList = document.getElementById('mobilePatientList');
     select.innerHTML = '<option value="">Loading...</option>';
+    if (mobileList) {
+        mobileList.innerHTML = '<p style="color:#64748b;font-size:0.88rem;margin:6px 0;">Loading saved cases...</p>';
+    }
+
     try {
         const res = await fetch('/api/database');
         if (!res.ok) throw new Error('Failed to load');
         const rawList = await res.json();
 
-        // Map and Sort (Newest First based on timestamp in folder name)
         patientsList = (Array.isArray(rawList) ? rawList : []).map(p => {
             const parts = String(p.id || '').split('-');
             const parsedTs = parseInt(parts[0], 10);
@@ -158,6 +185,7 @@ async function fetchDatabase() {
             return {
                 ...p,
                 rawName: name,
+                dateStr,
                 displayName: `${name.toUpperCase()} (${dateStr})`,
                 timestamp
             };
@@ -176,12 +204,80 @@ async function fetchDatabase() {
             opt.textContent = p.displayName;
             select.appendChild(opt);
         });
+
         dbLoaded = true;
+        renderMobilePatientList(document.getElementById('dbSearchInput')?.value || '');
     } catch (e) {
         console.error('Failed to load database:', e);
         patientsList = [];
         select.innerHTML = '<option value="">Error loading patients</option>';
+        if (mobileList) {
+            mobileList.innerHTML = '<p style="color:#dc2626;font-size:0.88rem;margin:6px 0;">Could not load patient database.</p>';
+        }
     }
+}
+
+function renderMobilePatientList(query = '') {
+    const container = document.getElementById('mobilePatientList');
+    if (!container) return;
+    container.innerHTML = '';
+
+    const q = query.trim().toLowerCase();
+    const matches = q
+        ? patientsList.filter(p =>
+            p.rawName.toLowerCase().includes(q) ||
+            p.dateStr.toLowerCase().includes(q) ||
+            p.id.toLowerCase().includes(q)
+        )
+        : patientsList;
+
+    if (matches.length === 0) {
+        const empty = document.createElement('p');
+        empty.style.color = '#64748b';
+        empty.style.fontSize = '0.88rem';
+        empty.style.margin = '4px 0';
+        empty.textContent = q ? `No patients matching "${query}".` : 'No patients saved yet.';
+        container.appendChild(empty);
+        return;
+    }
+
+    const currentSelected = document.getElementById('patientSelect').value;
+
+    matches.forEach(p => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'patient-chip-card' + (p.id === currentSelected ? ' active' : '');
+        card.dataset.patientId = p.id;
+
+        const thumb = document.createElement('img');
+        thumb.className = 'patient-chip-thumb';
+        thumb.src = p.combinedUrl || p.beforeUrl.replace('before.jpg', 'combined.jpg');
+        thumb.alt = p.rawName;
+        thumb.loading = 'lazy';
+
+        const info = document.createElement('div');
+        info.className = 'patient-chip-info';
+
+        const nameDiv = document.createElement('div');
+        nameDiv.className = 'patient-chip-name';
+        nameDiv.textContent = p.rawName.toUpperCase();
+
+        const dateDiv = document.createElement('div');
+        dateDiv.className = 'patient-chip-date';
+        dateDiv.textContent = p.dateStr;
+
+        info.appendChild(nameDiv);
+        info.appendChild(dateDiv);
+        card.appendChild(thumb);
+        card.appendChild(info);
+
+        card.addEventListener('click', () => {
+            document.getElementById('patientSelect').value = p.id;
+            loadPatient(p.id);
+        });
+
+        container.appendChild(card);
+    });
 }
 
 function appendMetaRow(container, label, value) {
@@ -201,6 +297,10 @@ async function loadPatient(folderId) {
     const patient = patientsList.find(p => p.id === folderId);
     if (!patient) return;
 
+    document.querySelectorAll('.patient-chip-card').forEach(el => {
+        el.classList.toggle('active', el.dataset.patientId === folderId);
+    });
+
     const metaBox = document.getElementById('patientMeta');
     const metaDetails = document.getElementById('metaDetails');
     metaDetails.textContent = '';
@@ -209,6 +309,7 @@ async function loadPatient(folderId) {
         const metaRes = await fetch(patient.metadataUrl);
         if (!metaRes.ok) throw new Error(`HTTP ${metaRes.status}`);
         const meta = await metaRes.json();
+        activePatientMeta = meta;
 
         const diseases = Array.isArray(meta.diseaseTags) && meta.diseaseTags.length
             ? meta.diseaseTags.join(', ')
@@ -218,12 +319,13 @@ async function loadPatient(folderId) {
             : 'N/A';
 
         appendMetaRow(metaDetails, 'Name', meta.patientName || patient.rawName);
-        appendMetaRow(metaDetails, 'Diseases', diseases);
+        appendMetaRow(metaDetails, 'Concerns', diseases);
         appendMetaRow(metaDetails, 'Treatments', treatments);
         appendMetaRow(metaDetails, 'Date', formatDateSafe(meta.dateSaved));
         metaBox.style.display = 'block';
     } catch (e) {
         console.error('Failed to load patient metadata:', e);
+        activePatientMeta = { patientName: patient.rawName };
         metaDetails.textContent = 'Metadata unavailable for this case.';
         metaBox.style.display = 'block';
     }
@@ -235,13 +337,18 @@ function renderGallery() {
     const grid = document.getElementById('galleryGrid');
     grid.innerHTML = '';
 
-    const totalPages = Math.max(1, Math.ceil(patientsList.length / ITEMS_PER_PAGE));
+    const q = (document.getElementById('gallerySearchInput')?.value || '').trim().toLowerCase();
+    filteredGalleryList = q
+        ? patientsList.filter(p => p.rawName.toLowerCase().includes(q) || p.dateStr.toLowerCase().includes(q))
+        : patientsList;
+
+    const totalPages = Math.max(1, Math.ceil(filteredGalleryList.length / ITEMS_PER_PAGE));
     currentPage = Math.max(1, Math.min(currentPage, totalPages));
 
-    if (patientsList.length === 0) {
+    if (filteredGalleryList.length === 0) {
         const emptyMsg = document.createElement('p');
-        emptyMsg.style.color = '#666';
-        emptyMsg.textContent = 'No patients saved yet.';
+        emptyMsg.style.color = '#64748b';
+        emptyMsg.textContent = q ? `No patients matching "${q}".` : 'No patients saved yet.';
         grid.appendChild(emptyMsg);
 
         document.getElementById('pageIndicator').textContent = 'Page 1 of 1';
@@ -252,7 +359,7 @@ function renderGallery() {
 
     const start = (currentPage - 1) * ITEMS_PER_PAGE;
     const end = start + ITEMS_PER_PAGE;
-    const pageItems = patientsList.slice(start, end);
+    const pageItems = filteredGalleryList.slice(start, end);
 
     pageItems.forEach(p => {
         const combinedUrl = p.combinedUrl || p.beforeUrl.replace('before.jpg', 'combined.jpg');
@@ -264,21 +371,57 @@ function renderGallery() {
         img.src = combinedUrl;
         img.alt = p.rawName;
         img.crossOrigin = 'anonymous';
+        img.loading = 'lazy';
         img.addEventListener('click', () => {
             switchTab('database');
             document.getElementById('patientSelect').value = p.id;
             loadPatient(p.id);
         });
 
+        const metaRow = document.createElement('div');
+        metaRow.className = 'gallery-card-meta';
+
         const heading = document.createElement('h4');
         heading.textContent = p.rawName.toUpperCase();
 
         const dateP = document.createElement('p');
-        dateP.textContent = p.timestamp ? formatDateSafe(p.timestamp) : 'Unknown date';
+        dateP.textContent = p.dateStr;
+
+        metaRow.appendChild(heading);
+        metaRow.appendChild(dateP);
+
+        const actions = document.createElement('div');
+        actions.className = 'gallery-card-actions';
+
+        const viewBtn = document.createElement('button');
+        viewBtn.type = 'button';
+        viewBtn.className = 'btn btn-secondary';
+        viewBtn.textContent = '👁️ View';
+        viewBtn.addEventListener('click', () => {
+            switchTab('database');
+            document.getElementById('patientSelect').value = p.id;
+            loadPatient(p.id);
+        });
+
+        const exportBtn = document.createElement('button');
+        exportBtn.type = 'button';
+        exportBtn.className = 'btn btn-primary';
+        exportBtn.textContent = '⬇️ Export';
+        exportBtn.addEventListener('click', () => exportDirectUrlImage(combinedUrl, `${p.rawName}-before-after.png`, 'export'));
+
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = 'btn btn-accent';
+        shareBtn.textContent = '📤 Share';
+        shareBtn.addEventListener('click', () => exportDirectUrlImage(combinedUrl, `${p.rawName}-before-after.png`, 'share'));
+
+        actions.appendChild(viewBtn);
+        actions.appendChild(exportBtn);
+        actions.appendChild(shareBtn);
 
         card.appendChild(img);
-        card.appendChild(heading);
-        card.appendChild(dateP);
+        card.appendChild(metaRow);
+        card.appendChild(actions);
         grid.appendChild(card);
     });
 
@@ -287,8 +430,26 @@ function renderGallery() {
     document.getElementById('nextPage').disabled = currentPage >= totalPages;
 }
 
+async function exportDirectUrlImage(url, filename, mode = 'export') {
+    try {
+        const img = await loadImage(url);
+        const canvas = document.createElement('canvas');
+        canvas.width = img.naturalWidth;
+        canvas.height = img.naturalHeight;
+        const ctx = canvas.getContext('2d');
+        ctx.drawImage(img, 0, 0);
+        if (mode === 'share') {
+            await SwastiPortal.shareCanvasImage(canvas, filename, 'Before & After Comparison');
+        } else {
+            await SwastiPortal.exportCanvasAsImage(canvas, filename);
+        }
+    } catch (e) {
+        SwastiPortal.toast('Could not load image for export.', 'error');
+    }
+}
+
 function changePage(dir) {
-    const totalPages = Math.max(1, Math.ceil(patientsList.length / ITEMS_PER_PAGE));
+    const totalPages = Math.max(1, Math.ceil(filteredGalleryList.length / ITEMS_PER_PAGE));
     const next = Math.max(1, Math.min(currentPage + dir, totalPages));
     if (next === currentPage) return;
     currentPage = next;
@@ -403,18 +564,21 @@ function setImages(bSrc, aSrc) {
         document.getElementById(id).src = aSrc;
     });
 
+    document.getElementById('quickExportBar').style.display = 'block';
     document.getElementById('var1').style.display = 'block';
     document.getElementById('var3').style.display = 'block';
 
     if (isUploadTab) {
         document.getElementById('var2').style.display = 'block';
         document.getElementById('saveContainer').style.display = 'block';
+        document.getElementById('saveCaseBtn').style.display = 'inline-flex';
         if (imgB2.complete && imgB2.naturalWidth > 0 && imgA2.complete && imgA2.naturalWidth > 0) {
             autoAdjustLighting();
         }
     } else {
         document.getElementById('var2').style.display = 'none';
         document.getElementById('saveContainer').style.display = 'none';
+        document.getElementById('saveCaseBtn').style.display = 'none';
     }
 }
 
@@ -466,6 +630,123 @@ document.getElementById('wipeSlider').addEventListener('input', (e) => {
     document.getElementById('sliderLine').style.left = `${e.target.value}%`;
 });
 
+// --- BUILD BRANDED COMPARISON CANVAS FOR EXPORT / COPY / SHARE ---
+async function buildComparisonCanvas(includeBranding = true) {
+    if (!beforeSrc || !afterSrc) {
+        throw new Error('Please load both Before and After images first.');
+    }
+
+    const [beforeImgObj, afterImgObj] = await Promise.all([
+        loadImage(beforeSrc),
+        loadImage(afterSrc)
+    ]);
+
+    const filterApplied = `brightness(${document.getElementById('brightnessSlider').value}%) contrast(${document.getElementById('contrastSlider').value}%)`;
+    const headerH = includeBranding ? 90 : 0;
+    const footerH = includeBranding ? 54 : 0;
+    const labelH = 60;
+    const imgH = 800;
+
+    const canvas = document.createElement('canvas');
+    canvas.width = 1600;
+    canvas.height = headerH + imgH + labelH + footerH;
+    const ctx = canvas.getContext('2d');
+
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (includeBranding) {
+        const grad = ctx.createLinearGradient(0, 0, canvas.width, headerH);
+        grad.addColorStop(0, '#0f766e');
+        grad.addColorStop(1, '#0284c7');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, canvas.width, headerH);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 32px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('CLINICAL BEFORE & AFTER', 44, headerH / 2);
+
+        ctx.font = '600 24px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.fillText('Dr. Swasti Jain · Dermatologist', canvas.width - 44, headerH / 2);
+    }
+
+    // Subtle divider background behind images
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, headerH, canvas.width, imgH);
+
+    drawImageContained(ctx, beforeImgObj, 12, headerH + 12, 776, imgH - 24);
+    ctx.filter = filterApplied;
+    drawImageContained(ctx, afterImgObj, 812, headerH + 12, 776, imgH - 24);
+    ctx.filter = 'none';
+
+    // Center divider line
+    ctx.fillStyle = '#e2e8f0';
+    ctx.fillRect(798, headerH, 4, imgH);
+
+    // BEFORE / AFTER Labels
+    const labelY = headerH + imgH + (labelH / 2);
+    ctx.fillStyle = '#0f172a';
+    ctx.font = 'bold 30px "Plus Jakarta Sans", Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('BEFORE', 400, labelY);
+    ctx.fillStyle = '#0f766e';
+    ctx.fillText('AFTER', 1200, labelY);
+
+    if (includeBranding) {
+        const footY = headerH + imgH + labelH;
+        ctx.fillStyle = '#f1f5f9';
+        ctx.fillRect(0, footY, canvas.width, footerH);
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '600 20px "Plus Jakarta Sans", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const caption = activePatientMeta && activePatientMeta.treatmentTags && activePatientMeta.treatmentTags.length
+            ? `Treatment: ${activePatientMeta.treatmentTags.join(', ')} · Swasti HR Portal`
+            : 'Swasti HR Portal · Dr. Swasti Jain Dermatology';
+        ctx.fillText(caption, canvas.width / 2, footY + footerH / 2);
+    }
+
+    return canvas;
+}
+
+async function exportComparisonImage() {
+    try {
+        const branded = document.getElementById('includeBrandingToggle').checked;
+        const canvas = await buildComparisonCanvas(branded);
+        const namePart = (activePatientMeta?.patientName || document.getElementById('patientName').value || 'patient')
+            .trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'patient';
+        await SwastiPortal.exportCanvasAsImage(canvas, `${namePart}-before-after.png`);
+    } catch (e) {
+        SwastiPortal.toast(e.message, 'error');
+    }
+}
+
+async function copyComparisonImage() {
+    try {
+        const branded = document.getElementById('includeBrandingToggle').checked;
+        const canvas = await buildComparisonCanvas(branded);
+        await SwastiPortal.copyCanvasToClipboard(canvas);
+    } catch (e) {
+        SwastiPortal.toast(e.message, 'error');
+    }
+}
+
+async function shareComparisonImage() {
+    try {
+        const branded = document.getElementById('includeBrandingToggle').checked;
+        const canvas = await buildComparisonCanvas(branded);
+        await SwastiPortal.shareCanvasImage(canvas, 'before-after-comparison.png', 'Clinical Before & After');
+    } catch (e) {
+        SwastiPortal.toast(e.message, 'error');
+    }
+}
+
 // --- SAVE & LABEL CANVAS LOGIC ---
 function openSaveModal() { document.getElementById('saveModal').style.display = 'flex'; }
 function closeSaveModal() { document.getElementById('saveModal').style.display = 'none'; }
@@ -483,7 +764,6 @@ document.addEventListener('keydown', (e) => {
 async function addLabelToImage(base64Src, text, filterStr = 'none') {
     const img = await loadImage(base64Src);
 
-    // Cap width at 1200px to slash upload times by 80%+ on mobile
     const MAX_WIDTH = 1200;
     let targetWidth = img.naturalWidth;
     let targetHeight = img.naturalHeight;
@@ -513,13 +793,11 @@ async function addLabelToImage(base64Src, text, filterStr = 'none') {
     ctx.textBaseline = 'middle';
     ctx.fillText(text, canvas.width / 2, targetHeight + (labelHeight / 2));
 
-    // Output at 0.8 quality (cuts file size massively without visible loss)
     return canvas.toDataURL('image/jpeg', 0.8);
 }
 
 // --- IMGBB UPLOAD HELPER ---
 async function uploadToImgBB(base64Str) {
-    // ImgBB API requires just the raw base64 data, without the prefix
     const cleanBase64 = base64Str.includes(',') ? base64Str.split(',')[1] : base64Str;
     const formData = new FormData();
     formData.append('image', cleanBase64);
@@ -540,11 +818,10 @@ async function uploadToImgBB(base64Str) {
 // --- UPDATED SAVE LOGIC ---
 async function submitToGitHub() {
     if (!beforeSrc || !afterSrc) {
-        alert('Please upload both Before and After images first.');
+        SwastiPortal.toast('Please upload both Before and After images first.', 'error');
         return;
     }
 
-    // Flush any untagged text still sitting in tag inputs
     const diseaseInput = document.getElementById('diseaseTagInput');
     const treatmentInput = document.getElementById('treatmentTagInput');
     if (diseaseInput.value.trim()) {
@@ -561,7 +838,6 @@ async function submitToGitHub() {
     try {
         const name = document.getElementById('patientName').value.trim() || 'Anonymous';
 
-        // 1. Process New Tags
         const mergedDiseases = [...new Set([...globalDiseaseTags, ...selectedTags.disease])];
         const mergedTreatments = [...new Set([...globalTreatmentTags, ...selectedTags.treatment])];
 
@@ -572,38 +848,15 @@ async function submitToGitHub() {
             dateSaved: new Date().toISOString()
         };
 
-        // 2. Generate Labelled Images (optimized inside helper)
         const filterApplied = `brightness(${document.getElementById('brightnessSlider').value}%) contrast(${document.getElementById('contrastSlider').value}%)`;
-        const [labeledBeforeBase64, labeledAfterBase64, beforeImgObj, afterImgObj] = await Promise.all([
+        const [labeledBeforeBase64, labeledAfterBase64, combinedCanvas] = await Promise.all([
             addLabelToImage(beforeSrc, 'BEFORE'),
             addLabelToImage(afterSrc, 'AFTER', filterApplied),
-            loadImage(beforeSrc),
-            loadImage(afterSrc)
+            buildComparisonCanvas(false)
         ]);
 
-        // 3. Generate Combined Image (preserving aspect ratio so faces are not distorted)
-        const canvas = document.createElement('canvas');
-        canvas.width = 1600;
-        canvas.height = 860;
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, 1600, 860);
+        const combinedBase64 = combinedCanvas.toDataURL('image/jpeg', 0.8);
 
-        drawImageContained(ctx, beforeImgObj, 0, 0, 800, 800);
-        ctx.filter = filterApplied;
-        drawImageContained(ctx, afterImgObj, 800, 0, 800, 800);
-
-        ctx.filter = 'none';
-        ctx.fillStyle = '#333333';
-        ctx.font = 'bold 30px Arial';
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillText('BEFORE', 400, 830);
-        ctx.fillText('AFTER', 1200, 830);
-
-        const combinedBase64 = canvas.toDataURL('image/jpeg', 0.8);
-
-        // 4. UPLOAD TO IMGBB IN PARALLEL
         btn.textContent = 'Uploading to ImgBB...';
         const [beforeUrl, afterUrl, combinedUrl] = await Promise.all([
             uploadToImgBB(labeledBeforeBase64),
@@ -613,7 +866,6 @@ async function submitToGitHub() {
 
         btn.textContent = 'Saving to Database...';
 
-        // 5. Send URLs and metadata to Vercel
         const response = await fetch('/api/save', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -629,7 +881,7 @@ async function submitToGitHub() {
         });
 
         if (response.ok) {
-            alert('Successfully saved to Database!');
+            SwastiPortal.toast('Successfully saved to Patient Database!', 'success');
             closeSaveModal();
             document.getElementById('patientName').value = '';
 
@@ -656,7 +908,7 @@ async function submitToGitHub() {
             throw new Error(errMsg);
         }
     } catch (error) {
-        alert('Error: ' + error.message);
+        SwastiPortal.toast('Error: ' + error.message, 'error', 4500);
     } finally {
         btn.textContent = 'Commit & Save';
         btn.disabled = false;
