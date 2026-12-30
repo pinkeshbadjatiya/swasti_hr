@@ -146,7 +146,7 @@ function buildFinalCanvas() {
         octx.font = `700 ${Math.round(16 * scale)}px "Plus Jakarta Sans", Arial, sans-serif`;
         octx.textAlign = 'center';
         octx.textBaseline = 'middle';
-        octx.fillText('Dr. Swasti Jain · Dermatology  |  Swasti HR Portal', out.width / 2, y + wmH / 2);
+        octx.fillText('Dr. Swasti Jain · Dermatology  |  Swasti Clinical Portal', out.width / 2, y + wmH / 2);
     }
 
     return out;

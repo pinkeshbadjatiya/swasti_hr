@@ -240,7 +240,7 @@ function buildSummaryCardCanvas(summary) {
 
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.font = '700 22px "Plus Jakarta Sans", Arial, sans-serif';
-    ctx.fillText('SWASTI HR PORTAL · CLINICAL SUMMARY', pad, 64);
+    ctx.fillText('SWASTI CLINICAL PORTAL · CLINICAL SUMMARY', pad, 64);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 40px "Plus Jakarta Sans", Arial, sans-serif';
@@ -293,7 +293,7 @@ function buildSummaryCardCanvas(summary) {
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 24px "Plus Jakarta Sans", Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Dr. Swasti Jain · Dermatology  |  Swasti HR Portal', W / 2, fy + 55);
+    ctx.fillText('Dr. Swasti Jain · Dermatology  |  Swasti Clinical Portal', W / 2, fy + 55);
     ctx.textAlign = 'left';
 
     return canvas;
@@ -320,7 +320,7 @@ async function exportCalcSummary(calcKey, mode) {
     }
 
     const canvas = buildSummaryCardCanvas(summary);
-    const filename = `swasti-hr-${calcKey}-summary.png`;
+    const filename = `swasti-clinical-${calcKey}-summary.png`;
     if (mode === 'copy') await SwastiPortal.copyCanvasToClipboard(canvas);
     else if (mode === 'share') await SwastiPortal.shareCanvasImage(canvas, filename, summary.title);
     else await SwastiPortal.exportCanvasAsImage(canvas, filename);

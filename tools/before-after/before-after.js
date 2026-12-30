@@ -707,8 +707,8 @@ async function buildComparisonCanvas(includeBranding = true) {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         const caption = activePatientMeta && activePatientMeta.treatmentTags && activePatientMeta.treatmentTags.length
-            ? `Treatment: ${activePatientMeta.treatmentTags.join(', ')} · Swasti HR Portal`
-            : 'Swasti HR Portal · Dr. Swasti Jain Dermatology';
+            ? `Treatment: ${activePatientMeta.treatmentTags.join(', ')} · Swasti Clinical Portal`
+            : 'Swasti Clinical Portal · Dr. Swasti Jain Dermatology';
         ctx.fillText(caption, canvas.width / 2, footY + footerH / 2);
     }
 

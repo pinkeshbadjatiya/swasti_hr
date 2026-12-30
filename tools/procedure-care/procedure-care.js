@@ -208,7 +208,7 @@ function renderCareCanvas() {
     ctx.fillStyle = 'rgba(255,255,255,0.85)';
     ctx.font = '700 22px "Plus Jakarta Sans", Arial, sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText('SWASTI HR PORTAL · PATIENT CARE GUIDE', pad, 62);
+    ctx.fillText('SWASTI CLINICAL PORTAL · PATIENT CARE GUIDE', pad, 62);
 
     ctx.fillStyle = '#ffffff';
     ctx.font = '800 42px "Plus Jakarta Sans", Arial, sans-serif';
@@ -299,7 +299,7 @@ function renderCareCanvas() {
     ctx.fillStyle = '#ffffff';
     ctx.font = '700 24px "Plus Jakarta Sans", Arial, sans-serif';
     ctx.textAlign = 'center';
-    ctx.fillText('Dr. Swasti Jain · Dermatology  |  Swasti HR Portal', W / 2, fy + 55);
+    ctx.fillText('Dr. Swasti Jain · Dermatology  |  Swasti Clinical Portal', W / 2, fy + 55);
     ctx.textAlign = 'left';
 }
 

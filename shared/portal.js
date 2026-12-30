@@ -1,8 +1,8 @@
-/* Swasti HR Portal — Versioning, Changelog, Toast & Image Export/Copy/Share Utilities */
+/* Swasti Clinical Portal — Versioning, Changelog, Toast & Image Export/Copy/Share Utilities */
 window.SwastiPortal = (function () {
     const VERSION = 'v2.0.0';
     const RELEASE_DATE = '2026-12-30';
-    const CLINIC_NAME = 'Swasti HR Portal';
+    const CLINIC_NAME = 'Swasti Clinical Portal';
     const DOCTOR_NAME = 'Dr. Swasti Jain · Dermatologist';
 
     const CHANGELOG = [
@@ -10,7 +10,7 @@ window.SwastiPortal = (function () {
             version: 'v2.0.0',
             date: '2026-12-30',
             changes: [
-                'Rebranded to Swasti HR Portal with modern mobile-first clinical UI.',
+                'Rebranded to Swasti Clinical Portal with modern mobile-first clinical UI.',
                 'Added Portal Versioning & Release Notes.',
                 'Added Export as Image, Copy as Image, and mobile Share across all tools.',
                 'Optimized Patient Database & Gallery for phones with live search and tag filters.',
@@ -167,7 +167,7 @@ window.SwastiPortal = (function () {
         });
     }
 
-    async function exportCanvasAsImage(canvas, filename = 'swasti-hr-export.png', mimeType = 'image/png') {
+    async function exportCanvasAsImage(canvas, filename = 'swasti-clinical-export.png', mimeType = 'image/png') {
         try {
             const blob = await canvasToBlob(canvas, mimeType, 0.92);
             const url = URL.createObjectURL(blob);
@@ -199,7 +199,7 @@ window.SwastiPortal = (function () {
         }
     }
 
-    async function shareCanvasImage(canvas, filename = 'swasti-hr-card.png', title = 'Swasti HR Portal') {
+    async function shareCanvasImage(canvas, filename = 'swasti-clinical-card.png', title = 'Swasti Clinical Portal') {
         try {
             const blob = await canvasToBlob(canvas, 'image/png');
             const file = new File([blob], filename, { type: 'image/png' });
